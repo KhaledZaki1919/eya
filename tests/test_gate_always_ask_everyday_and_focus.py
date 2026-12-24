@@ -25,10 +25,10 @@ from pathlib import Path
 
 import pytest
 
-from freefall.commands import parse_line
-from freefall.decide.fake import FakeDecider
-from freefall.elements import parse_table
-from freefall.safety.gate import SafetyGate
+from eya.commands import parse_line
+from eya.decide.fake import FakeDecider
+from eya.elements import parse_table
+from eya.safety.gate import SafetyGate
 
 import gate_replay_cases as cases
 from brain_host import as_brain_host
@@ -357,7 +357,7 @@ def test_reader_session_with_an_old_table_asks_before_a_pixel_click(monkeypatch)
     """Background, confirmations off, a client that sends element tables:
     the newest table is for an older frame, so the gate cannot name what
     the click lands on. It asks; a no never reaches the client."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("EYA_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client("macos") as (ws, s):
@@ -376,7 +376,7 @@ def test_reader_session_with_an_old_table_asks_before_a_pixel_click(monkeypatch)
 
 
 def test_reader_session_with_no_table_for_the_frame_asks(monkeypatch):
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("EYA_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client("macos") as (ws, s):
@@ -394,7 +394,7 @@ def test_reader_session_with_no_table_for_the_frame_asks(monkeypatch):
 
 
 def test_reader_session_with_a_fresh_table_clicks_unasked(monkeypatch):
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("EYA_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client("macos") as (ws, s):
@@ -411,7 +411,7 @@ def test_reader_session_with_a_fresh_table_clicks_unasked(monkeypatch):
 
 
 def test_reader_session_return_with_no_named_focus_asks(monkeypatch):
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("EYA_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client("macos") as (ws, s):
@@ -433,7 +433,7 @@ def test_login_with_tab_in_one_typed_line_asks(monkeypatch):
     clicks Email, then types the email, a Tab, the password and Return in
     one line. The brain names only Email, and the client checks focus once
     before it types. The line asks, and goes out with `confirmed` after a yes."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("EYA_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client("macos") as (ws, s):
@@ -460,7 +460,7 @@ def test_return_after_a_refused_password_field_asks(monkeypatch, key):
     """The client refused `type "hunter2"` into a
     password field the brain could not name, the user said yes, and the
     Return after it went out unasked. Now it asks too."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("EYA_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client("macos") as (ws, s):

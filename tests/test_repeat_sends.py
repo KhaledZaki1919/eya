@@ -9,17 +9,17 @@ import asyncio
 import brain_host
 import pytest
 
-from freefall.act.executor import Executor
-from freefall.act.quartz import DryRunBackend
-from freefall.brain import Brain, BrainConfig
-from freefall.brain.loop import is_search_field
-from freefall.capture.ring import FrameRing
-from freefall.clock import SessionClock
-from freefall.decide.fake import FakeDecider
-from freefall.providers.fake import FakeProvider
-from freefall.safety.gate import SafetyGate, Verdict
-from freefall.safety.killswitch import KillSwitch
-from freefall.types import DisplayGeometry, Frame
+from eya.act.executor import Executor
+from eya.act.quartz import DryRunBackend
+from eya.brain import Brain, BrainConfig
+from eya.brain.loop import is_search_field
+from eya.capture.ring import FrameRing
+from eya.clock import SessionClock
+from eya.decide.fake import FakeDecider
+from eya.providers.fake import FakeProvider
+from eya.safety.gate import SafetyGate, Verdict
+from eya.safety.killswitch import KillSwitch
+from eya.types import DisplayGeometry, Frame
 
 DISPLAY = DisplayGeometry(0, 0.0, 0.0, 1280.0, 831.0, 2.0)
 
@@ -31,7 +31,7 @@ def _mac_brain(monkeypatch):
     brain_host.as_brain_host(monkeypatch, "macos")
 
 
-WHATSAPP = "Open WhatsApp, look for Sam, and send him a message that this has been sent from Freefall."
+WHATSAPP = "Open WhatsApp, look for Sam, and send him a message that this has been sent from Eya."
 
 
 def _brain(script, answers=(), confirmations=False, step_done=0.1, **cfg):
@@ -74,7 +74,7 @@ def _returns(backend):
 def _whatsapp_turn(n: int) -> str:
     # As in the live run: each turn clicks a slightly different row, so the
     # batches differ and the repeat guard alone does not catch them.
-    text = ["This has been sent from Freefall.", "this has been sent from Freefall", "this has been sent"][n]
+    text = ["This has been sent from Eya.", "this has been sent from Eya", "this has been sent"][n]
     return f'click 281 {182 + 60 * n}\ntype "{text}"\npress return\ndone "Message sent to Sam"\n'
 
 

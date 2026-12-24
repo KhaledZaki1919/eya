@@ -6,7 +6,7 @@ minutes instead of at the job's 30 minute limit, and the log names the test.
 faulthandler's watchdog is its own C thread: it fires even when the test
 holds the GIL (a regex that backtracks) or waits in a system call (a socket
 accept). A test that needs longer says so with @pytest.mark.timeout_s(N).
-tests/conftest.py loads this; FREEFALL_TEST_TIMEOUT_S changes the default
+tests/conftest.py loads this; EYA_TEST_TIMEOUT_S changes the default
 (0 turns it off, for a debugger).
 """
 
@@ -27,7 +27,7 @@ def timeout_s(item: pytest.Item) -> float:
     marker = item.get_closest_marker("timeout_s")
     if marker is not None:
         return float(marker.args[0])
-    return float(os.environ.get("FREEFALL_TEST_TIMEOUT_S", TIMEOUT_S))
+    return float(os.environ.get("EYA_TEST_TIMEOUT_S", TIMEOUT_S))
 
 
 def pytest_configure(config: pytest.Config) -> None:

@@ -13,13 +13,13 @@ import subprocess
 
 import pytest
 
-from freefall.act import focus
-from freefall.act.focus import MacFrontApp, bring_to_front, make_front_app
-from freefall.brain import loop
-from freefall.brain.loop import TARGET_NOT_IN_FRONT, sends_keys
-from freefall.commands import parse_line
-from freefall.decide.fake import FakeDecider
-from freefall.elements import parse_table
+from eya.act import focus
+from eya.act.focus import MacFrontApp, bring_to_front, make_front_app
+from eya.brain import loop
+from eya.brain.loop import TARGET_NOT_IN_FRONT, sends_keys
+from eya.commands import parse_line
+from eya.decide.fake import FakeDecider
+from eya.elements import parse_table
 
 from brain_host import as_brain_host
 from test_elements import FIELD, payload

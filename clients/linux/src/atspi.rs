@@ -15,7 +15,7 @@
 
 use std::collections::HashMap;
 
-use freefall_client_core::privacy::{AxNode, ProcessProbe, SECURE_ROLE, TargetBinding};
+use eya_client_core::privacy::{AxNode, ProcessProbe, SECURE_ROLE, TargetBinding};
 
 /// AT-SPI role name (Accessible.GetRoleName) to a normalized role. The second
 /// value is true for protected text, listed by role and frame only.
@@ -397,7 +397,7 @@ pub fn find<'a>(
 #[cfg(test)]
 pub mod tests {
     use super::*;
-    use freefall_client_core::privacy::element_table;
+    use eya_client_core::privacy::element_table;
     use std::collections::HashMap;
 
     #[test]
@@ -607,7 +607,7 @@ pub mod tests {
                 obj(":1.5", "/w"),
                 "frame",
                 23,
-                "Freefall Fixture",
+                "Eya Fixture",
                 [100, 100, 400, 300],
                 vec![
                     obj(":1.5", "/name"),
@@ -780,7 +780,7 @@ pub mod tests {
             !bus.info_reads.contains(&obj(":1.5", "/secret")),
             "hidden subtrees are skipped"
         );
-        let (table, _) = freefall_client_core::privacy::element_table(&roots, target, [800, 600]);
+        let (table, _) = eya_client_core::privacy::element_table(&roots, target, [800, 600]);
         let rows: Vec<_> = table
             .iter()
             .map(|e| (e.role.as_str(), e.title.clone(), e.value.clone(), [e.x, e.y, e.w, e.h]))
@@ -808,7 +808,7 @@ pub mod tests {
         let wire = serde_json::to_string(&table).unwrap();
         assert!(!wire.contains("hunter2") && !wire.contains("Password") && !wire.contains("inner"));
         // Not focused yet: typing lands nowhere secure; a click on it does.
-        use freefall_client_core::privacy::types_into_secure;
+        use eya_client_core::privacy::types_into_secure;
         assert!(!types_into_secure(&roots, target, None));
         assert!(types_into_secure(&roots, target, Some((30, 100))));
         assert!(

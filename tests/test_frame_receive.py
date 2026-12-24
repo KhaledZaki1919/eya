@@ -7,10 +7,10 @@ from unittest.mock import patch
 import pytest
 from PIL import Image
 
-from freefall.capture import encode_jpeg
-from freefall.config import Config
-from freefall.privacy import FrameGuard
-from freefall.server.session import HEADER, Session
+from eya.capture import encode_jpeg
+from eya.config import Config
+from eya.privacy import FrameGuard
+from eya.server.session import HEADER, Session
 
 
 @pytest.fixture

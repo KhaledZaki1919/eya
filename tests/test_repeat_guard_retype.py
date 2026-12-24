@@ -13,9 +13,9 @@ import asyncio
 
 import pytest
 
-from freefall.brain.loop import RunResult
-from freefall.decide.fake import FakeDecider
-from freefall.server.session import failure_message
+from eya.brain.loop import RunResult
+from eya.decide.fake import FakeDecider
+from eya.server.session import failure_message
 from test_brain import _clicks, _live, _screen_moves_after_each_action
 
 # The local decider's step_done has no opinion: a fixed 0.5.

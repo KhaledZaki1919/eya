@@ -1,7 +1,7 @@
-//! Freefall client for Linux.
+//! Eya client for Linux.
 //!
 //! The session, protocol, safety and privacy rules come from
-//! `freefall-client-core`. This crate adds the Linux backends:
+//! `eya-client-core`. This crate adds the Linux backends:
 //!
 //! - X11 ([`x11`]): full screen from the root window (the default); Private
 //!   mode pastes only the bound process's own window pixmaps (Composite,
@@ -13,7 +13,7 @@
 //!   (`pipewire` feature); the user's choice is remembered with a restore
 //!   token ([`restore`]); drive-mode input through the RemoteDesktop portal;
 //!   the GlobalShortcuts portal binds a stop shortcut that stops everything.
-//! - A stop on any desktop ([`stopfile`]): `freefall-linux stop` or SIGUSR1,
+//! - A stop on any desktop ([`stopfile`]): `eya-linux stop` or SIGUSR1,
 //!   for desktops that bind no stop shortcut (GNOME without an app id or
 //!   before 48, Hyprland).
 //! - Accessibility on both ([`atspi`], [`ax`], [`atspi_dbus`]): AT-SPI over
@@ -55,18 +55,18 @@ pub mod pw;
 #[cfg(target_os = "linux")]
 pub mod x11;
 
-use freefall_client_core::backend::Backends;
-use freefall_client_core::consent::Gate;
-use freefall_client_core::fakes;
-use freefall_client_core::privacy::TargetBinding;
-use freefall_client_core::protocol::Mode;
-use freefall_client_core::runner::{self, Args, FAKE_TARGET, RunHooks};
-use freefall_client_core::session::UserMonitor;
+use eya_client_core::backend::Backends;
+use eya_client_core::consent::Gate;
+use eya_client_core::fakes;
+use eya_client_core::privacy::TargetBinding;
+use eya_client_core::protocol::Mode;
+use eya_client_core::runner::{self, Args, FAKE_TARGET, RunHooks};
+use eya_client_core::session::UserMonitor;
 
 use crate::monitor::{ChannelMonitor, StopMethods};
 
 pub const CLIENT_NAME: &str = concat!(
-    "freefall-linux/",
+    "eya-linux/",
     env!("CARGO_PKG_VERSION_MAJOR"),
     ".",
     env!("CARGO_PKG_VERSION_MINOR")
@@ -80,7 +80,7 @@ pub fn disclosure(a: &Args, stops: &StopMethods) -> String {
         None => "your full screen (display 1)".into(),
     };
     format!(
-        "Freefall is sharing {what} with the brain at {} until this run ends. {}",
+        "Eya is sharing {what} with the brain at {} until this run ends. {}",
         a.brain,
         stops.sentence()
     )
@@ -106,7 +106,7 @@ pub fn require_monitor(mode: Mode, monitor: Option<ChannelMonitor>) -> Result<Ch
         None if mode.posts_nothing() => Ok(ChannelMonitor::idle()),
         None => Err(format!(
             "{} mode needs a way to stop the agent (Esc twice on X11, a bound stop shortcut on Wayland, \
-             or `freefall-linux stop`), and none is available",
+             or `eya-linux stop`), and none is available",
             mode.as_str()
         )),
     }
@@ -124,7 +124,7 @@ pub fn add_stop_file(
     let Some(path) = path else {
         stops
             .missing
-            .push("`freefall-linux stop`: no home folder for the stop file".into());
+            .push("`eya-linux stop`: no home folder for the stop file".into());
         return;
     };
     let (m, tx) = ChannelMonitor::new();
@@ -134,7 +134,7 @@ pub fn add_stop_file(
             stops.signal_pid = signal.then(std::process::id);
             monitors.push(m);
         }
-        Err(err) => stops.missing.push(format!("`freefall-linux stop`: {err}")),
+        Err(err) => stops.missing.push(format!("`eya-linux stop`: {err}")),
     }
 }
 
@@ -160,8 +160,8 @@ pub fn with_cause(why: String, cause: Option<String>) -> String {
 pub const MAX_WIDTH_USAGE: &str = "       [--max-width N]  scale screenshots down to at most N px wide (default 1920; \
      1280 helps a slow model on this computer, public #1225)";
 
-/// `freefall-linux stop`, after the flags in `--help`.
-pub const STOP_USAGE: &str = "freefall-linux stop     stop the running client on any desktop (or kill -USR1 <pid>)";
+/// `eya-linux stop`, after the flags in `--help`.
+pub const STOP_USAGE: &str = "eya-linux stop     stop the running client on any desktop (or kill -USR1 <pid>)";
 
 /// Smallest and largest `--max-width`.
 pub const MAX_WIDTH_RANGE: std::ops::RangeInclusive<u32> = 320..=7680;
@@ -260,11 +260,11 @@ pub fn main() -> i32 {
     runner::exit_code(result)
 }
 
-/// `freefall-linux stop`: ask the running client to stop everything, from
+/// `eya-linux stop`: ask the running client to stop everything, from
 /// another terminal or a key bound in the desktop's own settings.
 pub fn stop_command(rest: &[String], path: Option<std::path::PathBuf>, output: &mut dyn FnMut(String)) -> i32 {
     if !rest.is_empty() {
-        eprintln!("usage: freefall-linux stop");
+        eprintln!("usage: eya-linux stop");
         return 2;
     }
     let Some(path) = path else {
@@ -274,7 +274,7 @@ pub fn stop_command(rest: &[String], path: Option<std::path::PathBuf>, output: &
     match stopfile::request_stop(&path) {
         Ok(()) => {
             output(format!(
-                "asked the running Freefall to stop (it checks {} every {} ms)",
+                "asked the running Eya to stop (it checks {} every {} ms)",
                 path.display(),
                 stopfile::POLL.as_millis()
             ));
@@ -303,9 +303,9 @@ pub fn real_backends(mode: Mode, private: Option<&str>) -> Result<Real, String> 
 #[cfg(target_os = "linux")]
 mod linux {
     use super::*;
-    use freefall_client_core::backend::{Accessibility, AxAction, Input};
-    use freefall_client_core::privacy::{AxNode, ProcessProbe};
-    use freefall_client_core::protocol::AxElement;
+    use eya_client_core::backend::{Accessibility, AxAction, Input};
+    use eya_client_core::privacy::{AxNode, ProcessProbe};
+    use eya_client_core::protocol::AxElement;
 
     use crate::display::{self, DisplayServer};
     use crate::proc::ProcProbe;
@@ -472,7 +472,7 @@ mod linux {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use freefall_client_core::protocol::platform_of;
+    use eya_client_core::protocol::platform_of;
 
     fn s(v: &[&str]) -> Vec<String> {
         v.iter().map(|x| x.to_string()).collect()
@@ -518,7 +518,7 @@ mod tests {
 
     #[test]
     fn client_name_reports_the_package_release() {
-        let release = CLIENT_NAME.strip_prefix("freefall-linux/").unwrap();
+        let release = CLIENT_NAME.strip_prefix("eya-linux/").unwrap();
         assert!(release.split('.').eq(env!("CARGO_PKG_VERSION").split('.').take(2)));
     }
 
@@ -534,11 +534,11 @@ mod tests {
         assert!(disclosure(&private, &x11).contains("only the windows of gedit"));
         // Wayland without a bound shortcut names only what works.
         let file_only = StopMethods {
-            stop_file: Some("/h/.freefall/stop".into()),
+            stop_file: Some("/h/.eya/stop".into()),
             ..Default::default()
         };
         let d = disclosure(&private, &file_only);
-        assert!(d.contains("freefall-linux stop") && !d.contains("Esc twice"), "{d}");
+        assert!(d.contains("eya-linux stop") && !d.contains("Esc twice"), "{d}");
         assert_eq!(platform_of(CLIENT_NAME), Some("linux"));
         assert!(require_monitor(Mode::DryRun, None).is_ok());
         assert!(require_monitor(Mode::Guide, None).is_ok());
@@ -566,11 +566,11 @@ mod tests {
         assert!(real_backends(Mode::DryRun, None).err().unwrap().contains("Linux only"));
     }
 
-    use freefall_client_core::Client;
-    use freefall_client_core::transport::MemTransport;
+    use eya_client_core::Client;
+    use eya_client_core::transport::MemTransport;
 
     fn scratch(name: &str) -> std::path::PathBuf {
-        let d = std::env::temp_dir().join(format!("freefall-linux-stop-{name}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("eya-linux-stop-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         d
     }
@@ -578,10 +578,10 @@ mod tests {
     /// A Background session on the fake backends, with `monitor` as its
     /// user monitor.
     fn background_client(monitor: ChannelMonitor) -> (Client<MemTransport>, MemTransport) {
-        use freefall_client_core::ClientConfig;
-        use freefall_client_core::transport::{Transport, mem_pair};
+        use eya_client_core::ClientConfig;
+        use eya_client_core::transport::{Transport, mem_pair};
         let (client_end, mut brain) = mem_pair();
-        let created = r#"{"type":"session.created","id":"e","session":"s_1","ts":1.0,"data":{"session":"s_1","brain":"freefall/0.3"}}"#;
+        let created = r#"{"type":"session.created","id":"e","session":"s_1","ts":1.0,"data":{"session":"s_1","brain":"eya/0.3"}}"#;
         brain.send_text(created.into()).unwrap();
         let mut cfg = ClientConfig::new(CLIENT_NAME);
         cfg.mode = Mode::Background;
@@ -592,7 +592,7 @@ mod tests {
     }
 
     fn stops_within(c: &mut Client<MemTransport>) -> bool {
-        use freefall_client_core::safety::Decision;
+        use eya_client_core::safety::Decision;
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
         while std::time::Instant::now() < deadline {
             if c.poll_user().unwrap() == Decision::KillAll {
@@ -604,11 +604,11 @@ mod tests {
     }
 
     #[test]
-    fn without_a_stop_shortcut_background_mode_runs_and_freefall_linux_stop_stops_it() {
+    fn without_a_stop_shortcut_background_mode_runs_and_eya_linux_stop_stops_it() {
         // public #820, #2392: no shortcut bound (an app id is required, or
         // Hyprland bound no keys). The stop file alone is a way to stop.
         let d = scratch("file");
-        let path = d.join(".freefall").join(stopfile::FILE);
+        let path = d.join(".eya").join(stopfile::FILE);
         let mut stops = StopMethods::default();
         stops
             .missing
@@ -617,7 +617,7 @@ mod tests {
         add_stop_file(Some(path.clone()), false, &mut stops, &mut monitors);
         assert_eq!(stops.stop_file.as_deref(), Some(path.as_path()));
         let lines = stops.lines();
-        assert!(lines[0].contains("freefall-linux stop"), "{lines:?}");
+        assert!(lines[0].contains("eya-linux stop"), "{lines:?}");
         assert!(
             lines[1].contains("bound no keys"),
             "the missing shortcut is named: {lines:?}"
@@ -626,10 +626,10 @@ mod tests {
         assert_eq!(error, None);
         let monitor = require_monitor(Mode::Background, monitor).expect("Background mode is allowed");
         let (mut c, _brain) = background_client(monitor);
-        assert_eq!(c.poll_user().unwrap(), freefall_client_core::safety::Decision::Ignore);
+        assert_eq!(c.poll_user().unwrap(), eya_client_core::safety::Decision::Ignore);
         let mut out = Vec::new();
         assert_eq!(stop_command(&[], Some(path.clone()), &mut |l| out.push(l)), 0);
-        assert!(out[0].starts_with("asked the running Freefall to stop"), "{out:?}");
+        assert!(out[0].starts_with("asked the running Eya to stop"), "{out:?}");
         assert!(stops_within(&mut c), "the stop file stops everything");
         let _ = std::fs::remove_dir_all(&d);
     }
@@ -678,15 +678,15 @@ mod tests {
 
     #[test]
     fn a_dry_run_without_a_stop_monitor_keeps_running() {
-        use freefall_client_core::safety::Decision;
-        use freefall_client_core::transport::{Transport, mem_pair};
-        use freefall_client_core::{Client, ClientConfig};
+        use eya_client_core::safety::Decision;
+        use eya_client_core::transport::{Transport, mem_pair};
+        use eya_client_core::{Client, ClientConfig};
         use std::time::Duration;
 
         // Wayland without GlobalShortcuts, or a cancelled bind dialog: no monitor.
         for mode in [Mode::DryRun, Mode::Guide] {
             let (client_end, mut brain) = mem_pair();
-            let created = r#"{"type":"session.created","id":"e","session":"s_1","ts":1.0,"data":{"session":"s_1","brain":"freefall/0.2"}}"#;
+            let created = r#"{"type":"session.created","id":"e","session":"s_1","ts":1.0,"data":{"session":"s_1","brain":"eya/0.2"}}"#;
             brain.send_text(created.into()).unwrap();
             let mut cfg = ClientConfig::new(CLIENT_NAME);
             cfg.mode = mode;

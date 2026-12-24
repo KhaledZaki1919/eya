@@ -1,4 +1,4 @@
-"""Public #2487: FREEFALL_PROVIDER=gemini (a vendor with no model) starts the
+"""Public #2487: EYA_PROVIDER=gemini (a vendor with no model) starts the
 brain as if all were well, and then every request ends in
 `bad_event: Invalid event or busy session` and a client timeout.
 
@@ -11,9 +11,9 @@ import json
 
 from test_firstrun import _clear_keys, _send, _session
 
-from freefall.cli import serve_notes
-from freefall.config import Config
-from freefall.providers import spec_problem
+from eya.cli import serve_notes
+from eya.config import Config
+from eya.providers import spec_problem
 
 
 async def _next_error(ws):

@@ -4,10 +4,10 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from freefall import cli
-from freefall.config import Config
-from freefall.providers import gemini
-from freefall.providers.base import ProviderError
+from eya import cli
+from eya.config import Config
+from eya.providers import gemini
+from eya.providers.base import ProviderError
 
 
 @pytest.fixture
@@ -22,7 +22,7 @@ def doctor(monkeypatch, capsys):
     for check in ("pointer_check", "voice_check", "chatgpt_plan_check"):
         monkeypatch.setattr(cli, check, lambda cfg: ("ok", None))
 
-    from freefall.capture import displays
+    from eya.capture import displays
 
     monkeypatch.setattr(displays, "list_displays", lambda: [])
     monkeypatch.setattr(displays, "cursor_position", lambda: (0, 0))

@@ -13,16 +13,16 @@ Offline: scripted planner, fake decider, synthetic frames, dry-run backend.
 
 import asyncio
 
-from freefall.act.executor import Executor
-from freefall.act.quartz import DryRunBackend
-from freefall.brain import Brain, BrainConfig
-from freefall.capture.ring import FrameRing
-from freefall.clock import SessionClock
-from freefall.decide.fake import FakeDecider
-from freefall.providers.fake import FakeProvider
-from freefall.safety.gate import SafetyGate
-from freefall.safety.killswitch import KillSwitch
-from freefall.types import DisplayGeometry, Frame
+from eya.act.executor import Executor
+from eya.act.quartz import DryRunBackend
+from eya.brain import Brain, BrainConfig
+from eya.capture.ring import FrameRing
+from eya.clock import SessionClock
+from eya.decide.fake import FakeDecider
+from eya.providers.fake import FakeProvider
+from eya.safety.gate import SafetyGate
+from eya.safety.killswitch import KillSwitch
+from eya.types import DisplayGeometry, Frame
 
 DISPLAY = DisplayGeometry(1, 0, 0, 1512, 982, 2.0)
 TAKEOVER = "The user interrupted; re-check the screen before acting."

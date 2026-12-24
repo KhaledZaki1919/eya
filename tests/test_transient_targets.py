@@ -4,12 +4,12 @@ control with the same name behind it."""
 
 import asyncio
 
-from freefall.brain.prompt import system_prompt
-from freefall.commands import parse_line
-from freefall.decide.fake import FakeDecider
-from freefall.elements import parse_table
-from freefall.live.resolve import match_ax
-from freefall.safety.gate import SafetyGate
+from eya.brain.prompt import system_prompt
+from eya.commands import parse_line
+from eya.decide.fake import FakeDecider
+from eya.elements import parse_table
+from eya.live.resolve import match_ax
+from eya.safety.gate import SafetyGate
 
 from brain_host import as_brain_host
 

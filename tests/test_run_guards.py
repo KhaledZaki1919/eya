@@ -76,7 +76,7 @@ def test_a_hung_test_stops_the_run_with_its_traceback(tmp_path):
         def test_waits_forever():
             time.sleep(60)
         """
-    out, took = _pytest(tmp_path, test, FREEFALL_TEST_TIMEOUT_S="1")
+    out, took = _pytest(tmp_path, test, EYA_TEST_TIMEOUT_S="1")
     assert took < 40
     assert out.returncode != 0
     assert "Timeout" in out.stderr and "test_waits_forever" in out.stderr, out.stderr[-2000:]
@@ -92,13 +92,13 @@ def test_a_test_marked_for_longer_gets_its_time(tmp_path):
         def test_takes_two_seconds():
             time.sleep(2)
         """
-    out, _ = _pytest(tmp_path, test, FREEFALL_TEST_TIMEOUT_S="1")
+    out, _ = _pytest(tmp_path, test, EYA_TEST_TIMEOUT_S="1")
     assert out.returncode == 0, out.stdout[-2000:] + out.stderr[-2000:]
     assert "Timeout" not in out.stderr
 
 
 def test_this_run_has_the_two_minute_limit(request, monkeypatch):
-    monkeypatch.delenv("FREEFALL_TEST_TIMEOUT_S", raising=False)
+    monkeypatch.delenv("EYA_TEST_TIMEOUT_S", raising=False)
     assert hang_guard.TIMEOUT_S == 120
     assert hang_guard.timeout_s(request.node) == 120
     assert hang_guard._stderr_fd is not None  # tests/conftest.py loaded it

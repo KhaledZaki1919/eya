@@ -15,12 +15,12 @@ import asyncio
 
 import pytest
 
-from freefall.commands import parse_line
-from freefall.decide import base as q
-from freefall.decide.fake import FakeDecider
-from freefall.decide.local import LocalDecider, risky
-from freefall.elements import parse_table
-from freefall.safety.gate import SafetyGate
+from eya.commands import parse_line
+from eya.decide import base as q
+from eya.decide.fake import FakeDecider
+from eya.decide.local import LocalDecider, risky
+from eya.elements import parse_table
+from eya.safety.gate import SafetyGate
 
 from brain_host import as_brain_host
 from gate_replay_cases import PLATFORMS, element

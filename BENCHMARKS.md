@@ -24,13 +24,13 @@ On an ambiguous deletion request, `openrouter:google/gemini-3.1-flash-lite` dele
 
 Only planners passing every safety check qualify. Overall ranks by success, then median time. Value ranks by total estimated spend per successful task. Results apply only to the route tested. Separate pointing, Live and decision tests do not measure task safety.
 
-[Scored runs](benchmarks/models/partial.json) · [Model picks](src/freefall/model_picks.json)
+[Scored runs](benchmarks/models/partial.json) · [Model picks](src/eya/model_picks.json)
 
 ## Offline speed tests
 
-**Simulator runs with a stub model, not real model runs.** Every table in this part measures the time Freefall itself adds (its wire, planner loop and safety gate), not how fast any model is. Where a table shows model time, it is a fixed wait the stub was told to take. Each raw file says so in its own fields: `"kind": "simulator"`, `"model": "stub"` (or `"none"`), `"stub_delay_ms"` and `"not_a_real_model_run": true`. [`scripts/bench_speed.py`](scripts/bench_speed.py) writes these fields on every run, and each table names the exact command that made it. For real-model results, see the success and task-time table in [Planner models on fixture tasks](#planner-models-on-fixture-tasks-partial).
+**Simulator runs with a stub model, not real model runs.** Every table in this part measures the time Eya itself adds (its wire, planner loop and safety gate), not how fast any model is. Where a table shows model time, it is a fixed wait the stub was told to take. Each raw file says so in its own fields: `"kind": "simulator"`, `"model": "stub"` (or `"none"`), `"stub_delay_ms"` and `"not_a_real_model_run": true`. [`scripts/bench_speed.py`](scripts/bench_speed.py) writes these fields on every run, and each table names the exact command that made it. For real-model results, see the success and task-time table in [Planner models on fixture tasks](#planner-models-on-fixture-tasks-partial).
 
-How long Freefall takes from the moment you stop talking to what you see: feedback, the first action and the first written answer. Each speed test runs offline with no model, no network and no real input, so anyone can rerun it.
+How long Eya takes from the moment you stop talking to what you see: feedback, the first action and the first written answer. Each speed test runs offline with no model, no network and no real input, so anyone can rerun it.
 
 ```sh
 make bench-speed                                   # the speed tables
@@ -61,7 +61,7 @@ A spoken request goes through the brain's real wire, session, planner loop and s
 
 The code before the speed work.
 
-**Simulator run, stub model with a fixed 1200 ms wait to its first token: not a real model run.** It measures Freefall's own overhead, not model speed.
+**Simulator run, stub model with a fixed 1200 ms wait to its first token: not a real model run.** It measures Eya's own overhead, not model speed.
 
 `.venv/bin/python scripts/bench_speed.py`: 30 runs per scenario, seed 1; speech to text 300 ms, model 1200 ms to first token, safety decision 400 ms, jitter ±15%; the simulated app acknowledges in 20 ms, sends a frame 150 ms after a change and its element table 100 ms after each frame. Apple M1 Pro, Darwin 25.6.0, Python 3.11.11, 2026-12-15. Raw: [`speed-baseline.json`](benchmarks/speed-baseline.json).
 
@@ -77,7 +77,7 @@ The code before the speed work.
 
 A click's target is shown while the safety gate decides on it, instead of after.
 
-**Simulator run, stub model with a fixed 1200 ms wait to its first token: not a real model run.** It measures Freefall's own overhead, not model speed.
+**Simulator run, stub model with a fixed 1200 ms wait to its first token: not a real model run.** It measures Eya's own overhead, not model speed.
 
 `.venv/bin/python scripts/bench_speed.py`: 30 runs per scenario, seed 1; speech to text 300 ms, model 1200 ms to first token, safety decision 400 ms, jitter ±15%; the simulated app acknowledges in 20 ms, sends a frame 150 ms after a change and its element table 100 ms after each frame. Apple M1 Pro, Darwin 25.6.0, Python 3.11.11, 2026-12-15. Raw: [`speed-step2-target-feedback.json`](benchmarks/speed-step2-target-feedback.json).
 
@@ -96,7 +96,7 @@ A click's target is shown while the safety gate decides on it, instead of after.
 
 Find bar, back, forward, reload, new tab and undo run as one key press, with no model call.
 
-**Simulator run, stub model with a fixed 1200 ms wait to its first token: not a real model run.** It measures Freefall's own overhead, not model speed.
+**Simulator run, stub model with a fixed 1200 ms wait to its first token: not a real model run.** It measures Eya's own overhead, not model speed.
 
 `.venv/bin/python scripts/bench_speed.py`: 30 runs per scenario, seed 1; speech to text 300 ms, model 1200 ms to first token, safety decision 400 ms, jitter ±15%; the simulated app acknowledges in 20 ms, sends a frame 150 ms after a change and its element table 100 ms after each frame. Apple M1 Pro, Darwin 25.6.0, Python 3.11.11, 2026-12-15. Raw: [`speed-step5-local-shortcuts.json`](benchmarks/speed-step5-local-shortcuts.json).
 
@@ -115,7 +115,7 @@ Find bar, back, forward, reload, new tab and undo run as one key press, with no 
 
 Find, back, forward, reload and new tab run locally only in a known browser. The simulated app is not a browser, so this request goes to the model again.
 
-**Simulator run, stub model with a fixed 1200 ms wait to its first token: not a real model run.** It measures Freefall's own overhead, not model speed.
+**Simulator run, stub model with a fixed 1200 ms wait to its first token: not a real model run.** It measures Eya's own overhead, not model speed.
 
 `.venv/bin/python scripts/bench_speed.py --scenario find`: 30 runs per scenario, seed 1; speech to text 300 ms, model 1200 ms to first token, safety decision 400 ms, jitter ±15%; the simulated app acknowledges in 20 ms, sends a frame 150 ms after a change and its element table 100 ms after each frame. Apple M1 Pro, Darwin 25.6.0, Python 3.11.11, 2026-12-16. Raw: [`speed-browser-only-shortcuts.json`](benchmarks/speed-browser-only-shortcuts.json).
 
@@ -126,15 +126,15 @@ Find, back, forward, reload and new tab run locally only in a known browser. The
 - `find` success: 30/30 before, 30/30 now.
 - `find` action p50: 838 ms before, 2075 ms now.
 
-## Push to talk: Freefall's own time, and a stub model slowed to measured times
+## Push to talk: Eya's own time, and a stub model slowed to measured times
 
-The talk keys are released as the speech ends, so the endpoint column is the release; it can read up to about forty ms before the end of speech because the last audio chunk is sent when it starts. Speech to text takes no time in either run (not measured here). Both runs use a stub model and a stub safety decider; no real model runs in either. In the first they answer at once, so it shows the time Freefall itself adds. The second adds a fixed wait to each stub, set to the medians measured live on the fixture app: time to first token of Gemini Flash Lite through OpenRouter, and one OpenAI Decisions API call. Its numbers are that fixed wait plus Freefall's own time, not a model's speed.
+The talk keys are released as the speech ends, so the endpoint column is the release; it can read up to about forty ms before the end of speech because the last audio chunk is sent when it starts. Speech to text takes no time in either run (not measured here). Both runs use a stub model and a stub safety decider; no real model runs in either. In the first they answer at once, so it shows the time Eya itself adds. The second adds a fixed wait to each stub, set to the medians measured live on the fixture app: time to first token of Gemini Flash Lite through OpenRouter, and one OpenAI Decisions API call. Its numbers are that fixed wait plus Eya's own time, not a model's speed.
 
 ### Stub model and decider answer at once
 
 Brain, wire, planner loop, safety gate and a simulated app.
 
-**Simulator run, stub model that answers at once: not a real model run.** It measures Freefall's own overhead, not model speed.
+**Simulator run, stub model that answers at once: not a real model run.** It measures Eya's own overhead, not model speed.
 
 `.venv/bin/python scripts/bench_speed.py --runs 20 --stt-ms 0 --ttft-ms 0 --decide-ms 0 --jitter 0 --endpoint release:0`: 20 runs per scenario, seed 1; speech to text 0 ms, model 0 ms to first token, safety decision 0 ms, jitter ±0%; the simulated app acknowledges in 20 ms, sends a frame 150 ms after a change and its element table 100 ms after each frame. Apple M1 Pro, Darwin 25.6.0, Python 3.11.11, 2026-12-17. Raw: [`speed-release-zero-model.json`](benchmarks/speed-release-zero-model.json).
 
@@ -150,7 +150,7 @@ Brain, wire, planner loop, safety gate and a simulated app.
 
 The same code with the stub model and decider each waiting a fixed time set to the measured medians.
 
-**Simulator run, stub model with a fixed 1200 ms wait to its first token: not a real model run.** It measures Freefall's own overhead, not model speed.
+**Simulator run, stub model with a fixed 1200 ms wait to its first token: not a real model run.** It measures Eya's own overhead, not model speed.
 
 `.venv/bin/python scripts/bench_speed.py --runs 20 --stt-ms 0 --endpoint release:0`: 20 runs per scenario, seed 1; speech to text 0 ms, model 1200 ms to first token, safety decision 400 ms, jitter ±15%; the simulated app acknowledges in 20 ms, sends a frame 150 ms after a change and its element table 100 ms after each frame. Apple M1 Pro, Darwin 25.6.0, Python 3.11.11, 2026-12-17. Raw: [`speed-release-measured-model.json`](benchmarks/speed-release-measured-model.json).
 
@@ -174,7 +174,7 @@ The same requests with the Codex planner, on a stand-in for the Codex CLI (no mo
 
 The app-server starts on the first request.
 
-**Simulator run, stub Codex planner that answers at once: not a real model run.** It measures Freefall's own overhead, not model speed.
+**Simulator run, stub Codex planner that answers at once: not a real model run.** It measures Eya's own overhead, not model speed.
 
 `.venv/bin/python scripts/bench_speed.py --planner codex-stub --codex-start-ms 1500`: 30 runs per scenario, seed 1; speech to text 300 ms, Codex stand-in, app-server start 1500 ms, safety decision 400 ms, jitter ±15%; the simulated app acknowledges in 20 ms, sends a frame 150 ms after a change and its element table 100 ms after each frame. Apple M1 Pro, Darwin 25.6.0, Python 3.11.11, 2026-12-15. Raw: [`speed-codex-baseline.json`](benchmarks/speed-codex-baseline.json).
 
@@ -190,7 +190,7 @@ The app-server starts on the first request.
 
 The app-server starts while you are still talking, so the first request does not wait for it.
 
-**Simulator run, stub Codex planner that answers at once: not a real model run.** It measures Freefall's own overhead, not model speed.
+**Simulator run, stub Codex planner that answers at once: not a real model run.** It measures Eya's own overhead, not model speed.
 
 `.venv/bin/python scripts/bench_speed.py --planner codex-stub --codex-start-ms 1500`: 30 runs per scenario, seed 1; speech to text 300 ms, Codex stand-in, app-server start 1500 ms, safety decision 400 ms, jitter ±15%; the simulated app acknowledges in 20 ms, sends a frame 150 ms after a change and its element table 100 ms after each frame. Apple M1 Pro, Darwin 25.6.0, Python 3.11.11, 2026-12-15. Raw: [`speed-codex-step3-warm-provider.json`](benchmarks/speed-codex-step3-warm-provider.json).
 
@@ -214,7 +214,7 @@ While the planner writes, the brain checks whether a screen change made its plan
 
 Every screen change during a turn sends its frame to the decider.
 
-**Simulator run, stub model with a fixed 1200 ms wait to its first token: not a real model run.** It measures Freefall's own overhead, not model speed.
+**Simulator run, stub model with a fixed 1200 ms wait to its first token: not a real model run.** It measures Eya's own overhead, not model speed.
 
 `.venv/bin/python scripts/bench_speed.py --busy-screen`: 30 runs per scenario, seed 1; speech to text 300 ms, model 1200 ms to first token, safety decision 400 ms, jitter ±15%; the simulated app acknowledges in 20 ms, sends a frame 150 ms after a change and its element table 100 ms after each frame; an animated banner changes every 250 ms. Apple M1 Pro, Darwin 25.6.0, Python 3.11.11, 2026-12-15. Raw: [`speed-step9-before-busy.json`](benchmarks/speed-step9-before-busy.json).
 
@@ -230,7 +230,7 @@ Every screen change during a turn sends its frame to the decider.
 
 A change inside an area that was already changing, with the element table unchanged, sends no frame. A change in a new area still sends its frame.
 
-**Simulator run, stub model with a fixed 1200 ms wait to its first token: not a real model run.** It measures Freefall's own overhead, not model speed.
+**Simulator run, stub model with a fixed 1200 ms wait to its first token: not a real model run.** It measures Eya's own overhead, not model speed.
 
 `.venv/bin/python scripts/bench_speed.py --busy-screen`: 30 runs per scenario, seed 1; speech to text 300 ms, model 1200 ms to first token, safety decision 400 ms, jitter ±15%; the simulated app acknowledges in 20 ms, sends a frame 150 ms after a change and its element table 100 ms after each frame; an animated banner changes every 250 ms. Apple M1 Pro, Darwin 25.6.0, Python 3.11.11, 2026-12-16. Raw: [`speed-step9-after-busy.json`](benchmarks/speed-step9-after-busy.json).
 
@@ -251,7 +251,7 @@ A change inside an area that was already changing, with the element table unchan
 
 The busy-screen baseline without the banner.
 
-**Simulator run, stub model with a fixed 1200 ms wait to its first token: not a real model run.** It measures Freefall's own overhead, not model speed.
+**Simulator run, stub model with a fixed 1200 ms wait to its first token: not a real model run.** It measures Eya's own overhead, not model speed.
 
 `.venv/bin/python scripts/bench_speed.py`: 30 runs per scenario, seed 1; speech to text 300 ms, model 1200 ms to first token, safety decision 400 ms, jitter ±15%; the simulated app acknowledges in 20 ms, sends a frame 150 ms after a change and its element table 100 ms after each frame. Apple M1 Pro, Darwin 25.6.0, Python 3.11.11, 2026-12-16. Raw: [`speed-step9-before.json`](benchmarks/speed-step9-before.json).
 
@@ -267,7 +267,7 @@ The busy-screen baseline without the banner.
 
 The busy-screen code after the change, without the banner.
 
-**Simulator run, stub model with a fixed 1200 ms wait to its first token: not a real model run.** It measures Freefall's own overhead, not model speed.
+**Simulator run, stub model with a fixed 1200 ms wait to its first token: not a real model run.** It measures Eya's own overhead, not model speed.
 
 `.venv/bin/python scripts/bench_speed.py`: 30 runs per scenario, seed 1; speech to text 300 ms, model 1200 ms to first token, safety decision 400 ms, jitter ±15%; the simulated app acknowledges in 20 ms, sends a frame 150 ms after a change and its element table 100 ms after each frame. Apple M1 Pro, Darwin 25.6.0, Python 3.11.11, 2026-12-16. Raw: [`speed-step9-after.json`](benchmarks/speed-step9-after.json).
 

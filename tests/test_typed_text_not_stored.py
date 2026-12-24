@@ -12,15 +12,15 @@ import json
 from contextlib import closing
 from pathlib import Path
 
-from freefall import typed_text
-from freefall.brain.loop import typed_kind
-from freefall.clock import SessionClock
-from freefall.config import Config
-from freefall.providers.fake import FakeProvider
-from freefall.server import Hub
-from freefall.server.dispatch import RECOVERY_HINTS
-from freefall.tasks import TaskStore
-from freefall.telemetry import Telemetry, read_run
+from eya import typed_text
+from eya.brain.loop import typed_kind
+from eya.clock import SessionClock
+from eya.config import Config
+from eya.providers.fake import FakeProvider
+from eya.server import Hub
+from eya.server.dispatch import RECOVERY_HINTS
+from eya.tasks import TaskStore
+from eya.telemetry import Telemetry, read_run
 
 from brain_host import as_brain_host
 from test_cli_task_history import run_request
@@ -140,7 +140,7 @@ def test_titles_are_never_scrubbed_with_typed_values(tmp_path):
 def test_typed_events_print_as_their_length():
     # "posted:" lines and released input: a 20-character chunk of a typed
     # line is printed as its length, never as text.
-    from freefall.act.events import OSEvent
+    from eya.act.events import OSEvent
 
     assert OSEvent("unicode", text="sam@example.com\nhunt").describe() == "unicode(20 chars)"
     assert OSEvent("unicode", text="x").describe() == "unicode(1 char)"
@@ -217,7 +217,7 @@ def test_app_session_writes_no_typed_value(monkeypatch, tmp_path, capfd):
             ):
                 yield line + "\n"
 
-    monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: Planner())
+    monkeypatch.setattr("eya.server.session.get_provider", lambda *_: Planner())
     monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")  # stand-in: the task's start checks a key is set
     cfg = Config(
         provider="fake",

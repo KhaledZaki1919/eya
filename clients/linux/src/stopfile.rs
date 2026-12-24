@@ -1,4 +1,4 @@
-//! A stop that works on every desktop: `freefall-linux stop`, the stop file
+//! A stop that works on every desktop: `eya-linux stop`, the stop file
 //! it writes, or SIGUSR1 to the client (public #820, #2297, #2417, #2392).
 //!
 //! On Wayland the only global key a client can get is the GlobalShortcuts
@@ -8,10 +8,10 @@
 //! binds no keys. Without a way to stop, Background mode was refused there.
 //!
 //! This stop needs nothing from the compositor. While a run is going, the
-//! client watches `~/.freefall/stop` and SIGUSR1:
+//! client watches `~/.eya/stop` and SIGUSR1:
 //!
-//! - `freefall-linux stop` (or `Freefall.AppImage stop`) creates the file
-//!   new (0600, never through an existing file or link) in `~/.freefall`,
+//! - `eya-linux stop` (or `Eya.AppImage stop`) creates the file
+//!   new (0600, never through an existing file or link) in `~/.eya`,
 //!   which it makes 0700 or tightens to 0700; bind it to a key in the
 //!   desktop's own keyboard settings, or run it from another terminal;
 //! - `kill -USR1 <pid>` (the pid is printed at start).
@@ -27,19 +27,19 @@ use std::time::Duration;
 
 use crate::monitor::Signal;
 
-/// The file name under the Freefall data folder (`~/.freefall`).
+/// The file name under the Eya data folder (`~/.eya`).
 pub const FILE: &str = "stop";
 
 /// How often the watcher looks at the file and the signal.
 pub const POLL: Duration = Duration::from_millis(100);
 
-/// `~/.freefall/stop`, next to the consent file. None without a home folder.
+/// `~/.eya/stop`, next to the consent file. None without a home folder.
 pub fn default_path() -> Option<PathBuf> {
-    let consent = freefall_client_core::consent::default_path()?;
+    let consent = eya_client_core::consent::default_path()?;
     Some(consent.parent()?.join(FILE))
 }
 
-/// `freefall-linux stop`: ask the running client to stop.
+/// `eya-linux stop`: ask the running client to stop.
 ///
 /// The file is only ever created new (`create_new`, O_EXCL), never opened:
 /// O_EXCL does not follow a symlink, so a link planted at the path fails
@@ -68,7 +68,7 @@ pub fn request_stop(path: &Path) -> Result<(), String> {
     }
 }
 
-/// The Freefall data folder, made 0700 if new and tightened to 0700 if an
+/// The Eya data folder, made 0700 if new and tightened to 0700 if an
 /// older one was looser (as `restore` does).
 fn private_dir(dir: &Path) -> std::io::Result<()> {
     #[cfg(unix)]
@@ -154,7 +154,7 @@ pub fn watch(path: PathBuf, signal: bool, tx: Sender<Signal>) -> Result<(), Stri
         None
     };
     std::thread::Builder::new()
-        .name("freefall-stop-file".into())
+        .name("eya-stop-file".into())
         .spawn(move || {
             loop {
                 if check(&path, flag) && tx.send(Signal::Stop).is_err() {
@@ -174,7 +174,7 @@ mod tests {
     use std::time::Instant;
 
     fn dir(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("freefall-stopfile-{name}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("eya-stopfile-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         d
     }
@@ -191,9 +191,9 @@ mod tests {
     }
 
     #[test]
-    fn freefall_linux_stop_reaches_the_watcher_and_is_used_once() {
+    fn eya_linux_stop_reaches_the_watcher_and_is_used_once() {
         let d = dir("request");
-        let path = d.join(".freefall").join(FILE);
+        let path = d.join(".eya").join(FILE);
         let (mut m, tx) = ChannelMonitor::new();
         watch(path.clone(), false, tx).unwrap();
         std::thread::sleep(POLL * 2);
@@ -209,7 +209,7 @@ mod tests {
     #[test]
     fn a_stop_file_left_from_before_does_not_stop_a_new_run() {
         let d = dir("stale");
-        let path = d.join(".freefall").join(FILE);
+        let path = d.join(".eya").join(FILE);
         request_stop(&path).unwrap();
         let (mut m, tx) = ChannelMonitor::new();
         watch(path.clone(), false, tx).unwrap();
@@ -224,7 +224,7 @@ mod tests {
     fn the_stop_file_and_its_folder_are_private() {
         use std::os::unix::fs::PermissionsExt;
         let d = dir("mode");
-        let path = d.join(".freefall").join(FILE);
+        let path = d.join(".eya").join(FILE);
         request_stop(&path).unwrap();
         let file = std::fs::metadata(&path).unwrap().permissions().mode();
         assert_eq!(file & 0o077, 0, "{file:o}");
@@ -238,7 +238,7 @@ mod tests {
     fn a_planted_link_never_empties_its_target_and_a_looser_folder_is_tightened() {
         use std::os::unix::fs::PermissionsExt;
         let d = dir("link");
-        let folder = d.join(".freefall");
+        let folder = d.join(".eya");
         std::fs::create_dir_all(&folder).unwrap();
         std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(0o755)).unwrap();
         let victim = d.join("victim.txt");
@@ -262,7 +262,7 @@ mod tests {
     #[test]
     fn asking_twice_before_the_run_looks_is_one_stop() {
         let d = dir("twice");
-        let path = d.join(".freefall").join(FILE);
+        let path = d.join(".eya").join(FILE);
         request_stop(&path).unwrap();
         request_stop(&path).unwrap();
         assert!(check(&path, None));

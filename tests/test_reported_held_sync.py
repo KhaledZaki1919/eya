@@ -11,9 +11,9 @@ import pytest
 
 from brain_host import as_brain_host
 
-from freefall.act.events import HeldState, release_all, sync_held
-from freefall.config import Config
-from freefall.server.session import Session
+from eya.act.events import HeldState, release_all, sync_held
+from eya.config import Config
+from eya.server.session import Session
 
 
 @pytest.fixture(autouse=True)

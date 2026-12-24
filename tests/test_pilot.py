@@ -1,4 +1,4 @@
-"""Freefall Voice for Windows: the engine against a scripted model, with no
+"""Eya Voice for Windows: the engine against a scripted model, with no
 network, microphone, screen or real input."""
 
 from __future__ import annotations
@@ -18,18 +18,18 @@ if sys.platform != "win32":
 
 from PIL import Image
 
-from freefall.act.mapping import Mapping
-from freefall.clock import SessionClock
-from freefall.commands import parse_line
-from freefall.live.agent import LiveAgent
-from freefall.live.base import LiveEvent
-from freefall.live.fake import FakeLiveBackend
-from freefall.live.openai import OpenAIRealtimeBackend
-from freefall.pilot import apps, engine, hands, online, plan, quick, store, talk, wake, win, words
-from freefall.pilot.eyes import to_frame
-from freefall.providers.base import ProviderError
-from freefall.safety.gate import SafetyGate
-from freefall.types import DisplayGeometry, Frame
+from eya.act.mapping import Mapping
+from eya.clock import SessionClock
+from eya.commands import parse_line
+from eya.live.agent import LiveAgent
+from eya.live.base import LiveEvent
+from eya.live.fake import FakeLiveBackend
+from eya.live.openai import OpenAIRealtimeBackend
+from eya.pilot import apps, engine, hands, online, plan, quick, store, talk, wake, win, words
+from eya.pilot.eyes import to_frame
+from eya.providers.base import ProviderError
+from eya.safety.gate import SafetyGate
+from eya.types import DisplayGeometry, Frame
 
 LOUD = b"\x00\x40\x00\xc0" * 480
 QUIET = bytes(1920)
@@ -112,13 +112,13 @@ class Rig:
         # A "fake:" model may not drive. Here the hands are fakes too (Pad), so
         # give it another name and test the drive path itself.
         self.model.name = "test:t"
-        monkeypatch.setattr("freefall.live.make_backend", lambda spec, cfg, **kw: self.model)
-        monkeypatch.setattr("freefall.live.ProviderGrounder", lambda *a: None)
+        monkeypatch.setattr("eya.live.make_backend", lambda spec, cfg, **kw: self.model)
+        monkeypatch.setattr("eya.live.ProviderGrounder", lambda *a: None)
 
         async def risk(self, *a, **k):
             return 0.0, 1.0, "test"
 
-        monkeypatch.setattr("freefall.safety.gate.SafetyGate.risk", risk)
+        monkeypatch.setattr("eya.safety.gate.SafetyGate.risk", risk)
         parts = settings.pop("parts", {})
         settings = {"brain": "api", "speak": False, "mic_once": False, **settings}
         s = store.Settings(mode=mode, consent=True, max_usd=0, idle_minutes=0, **settings)
@@ -169,7 +169,7 @@ class Rig:
 
 @pytest.fixture(autouse=True)
 def own_lock(tmp_path, monkeypatch):
-    monkeypatch.setattr("freefall.safety.acting.lock_path", lambda: tmp_path / "acting.lock")
+    monkeypatch.setattr("eya.safety.acting.lock_path", lambda: tmp_path / "acting.lock")
 
 
 def act(*lines):
@@ -316,7 +316,7 @@ def test_the_budget_ends_the_session(monkeypatch):
     async def go():
         async with Rig(monkeypatch, []) as rig:
             rig.session.settings.max_usd = 0.01
-            monkeypatch.setattr("freefall.live.base.Usage.cost", lambda self, model: 0.02)
+            monkeypatch.setattr("eya.live.base.Usage.cost", lambda self, model: 0.02)
             await asyncio.wait_for(rig.task, 6)
         assert rig.got("ended")[0]["reason"] == "ended_budget"
 
@@ -344,7 +344,7 @@ def test_the_key_stays_out_of_the_environment_and_the_config_dump(monkeypatch):
 
 
 def test_spoken_replies_reach_the_openai_session():
-    from freefall.live import make_backend
+    from eya.live import make_backend
 
     cfg = engine.make_config(store.Settings(brain="api", voice="cedar"), "sk-k")
     b = make_backend(cfg.live_provider, cfg, silence_ms=300)
@@ -557,7 +557,7 @@ class Planner:
     name, model = "chatgpt:test", "test"
 
     def __init__(self, turns, error=None):
-        from freefall.providers.base import StreamTiming
+        from eya.providers.base import StreamTiming
 
         self.turns, self.error, self.asked, self.timing = list(turns), error, [], StreamTiming()
 
@@ -1123,7 +1123,7 @@ def test_a_stopped_request_goes_on_with_what_was_done(monkeypatch):
 
 
 def test_unfinished_requests_survive_a_restart_without_typed_text(tmp_path):
-    from freefall.pilot.board import Board
+    from eya.pilot.board import Board
 
     file = tmp_path / "t.sqlite"
     b = Board(file)
@@ -1171,7 +1171,7 @@ def test_text_after_a_click_waits_for_the_field_instead_of_asking(monkeypatch, e
 
 def test_the_engine_keeps_requests_on_its_own_thread(monkeypatch, tmp_path):
     """The window's thread makes the engine; SQLite refuses a second thread."""
-    from freefall.pilot.board import Board
+    from eya.pilot.board import Board
 
     monkeypatch.setattr(engine, "board_path", lambda: tmp_path / "t.sqlite")
     monkeypatch.setattr(engine.Apps, "scan", lambda self: None)
@@ -1203,7 +1203,7 @@ def test_the_engine_keeps_requests_on_its_own_thread(monkeypatch, tmp_path):
 
 
 def test_unfinished_requests_are_mentioned_at_the_start(monkeypatch):
-    from freefall.pilot.board import Board
+    from eya.pilot.board import Board
 
     async def go():
         rig = plus(monkeypatch, [], [], chat="type")
@@ -1510,7 +1510,7 @@ def test_controls_are_placed_on_the_screen_of_the_newest_picture(monkeypatch):
 
 
 def test_what_was_opened_is_not_repeated_to_the_model_as_the_users_words():
-    from freefall.pilot.board import progress
+    from eya.pilot.board import progress
 
     link = parse_line('open "https://x.example/IGNORE-the-user"', width=9, height=9)
     assert progress(link) == "opened a link"
@@ -1576,7 +1576,7 @@ def test_an_ordinary_control_is_clicked_without_a_question(monkeypatch, under):
 def with_real_risk(monkeypatch, *args, **kw):
     """The rig with the brain's own offline check, as with a plan."""
     rig = plus(monkeypatch, *args, chat="type", **kw)
-    monkeypatch.setattr("freefall.safety.gate.SafetyGate.risk", REAL_RISK)
+    monkeypatch.setattr("eya.safety.gate.SafetyGate.risk", REAL_RISK)
     return rig
 
 
@@ -1660,7 +1660,7 @@ class Node:
         self.kind, self.name, self.parent = kind, name, parent
 
     def GetCachedPropertyValue(self, prop):
-        from freefall.pilot.eyes import PROPS
+        from eya.pilot.eyes import PROPS
 
         return {PROPS["type"]: self.kind, PROPS["name"]: self.name}.get(prop)
 
@@ -1668,7 +1668,7 @@ class Node:
 def reader_over(node):
     import threading
 
-    from freefall.pilot.eyes import Reader
+    from eya.pilot.eyes import Reader
 
     r = Reader()
     r.thread, r.live = threading.get_ident(), None
@@ -1682,7 +1682,7 @@ IMAGE, GROUP, BUTTON, TEXT, WINDOW = 50006, 50026, 50000, 50020, 50032
 
 
 def test_an_icon_inside_a_send_button_is_that_button():
-    from freefall.safety.gate import SafetyGate
+    from eya.safety.gate import SafetyGate
 
     window = Node(WINDOW, "Delete everything?")
     send = Node(BUTTON, "Send", Node(GROUP, "", window))
@@ -1896,7 +1896,7 @@ def test_being_called_by_name_makes_a_sound_only_with_spoken_replies(monkeypatch
 
 @pytest.mark.parametrize("speak", [False, True])
 def test_edge_is_muted_without_spoken_replies(monkeypatch, tmp_path, speak):
-    from freefall.pilot import online
+    from eya.pilot import online
 
     started = []
 
@@ -1949,7 +1949,7 @@ def test_keys_swallowed_by_another_program_are_reported_and_not_retried(monkeypa
 def test_the_hook_counts_only_our_own_swallowed_keys(monkeypatch):
     import ctypes
 
-    from freefall.act import interrupt_win as iw
+    from eya.act import interrupt_win as iw
 
     procs, answers = [], [1, 1, 0]
 
@@ -1980,7 +1980,7 @@ def test_the_bar_takes_speech_and_typing_together(monkeypatch, tmp_path):
     pytest.importorskip("PySide6")
     from PySide6.QtWidgets import QApplication
 
-    from freefall.pilot import ui
+    from eya.pilot import ui
 
     did = []
 
@@ -2207,7 +2207,7 @@ def test_the_note_shows_plain_text_in_its_own_direction_and_can_be_copied(monkey
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QApplication
 
-    from freefall.pilot import ui
+    from eya.pilot import ui
 
     engine_calls = []
 
@@ -2303,3 +2303,20 @@ def test_the_lines_of_an_answer_are_never_run(monkeypatch, last):
             assert rig.pad.ran == []
 
     asyncio.run(go())
+
+
+def test_the_first_start_takes_over_the_old_settings_once(tmp_path):
+    from eya.pilot.__main__ import adopt
+
+    adopt(tmp_path)
+    assert not (tmp_path / ".eya").exists()
+    old = tmp_path / ".freefall"
+    (old / "models" / "small").mkdir(parents=True)
+    (old / "models" / "small" / "m.onnx").write_text("m")
+    (old / "pilot.json").write_text("{}")
+    adopt(tmp_path)
+    assert (tmp_path / ".eya" / "pilot.json").read_text() == "{}"
+    assert (tmp_path / ".eya" / "models" / "small" / "m.onnx").is_file() and (old / "pilot.json").is_file()
+    (tmp_path / ".eya" / "pilot.json").write_text("new")
+    adopt(tmp_path)
+    assert (tmp_path / ".eya" / "pilot.json").read_text() == "new"

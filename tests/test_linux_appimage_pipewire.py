@@ -19,7 +19,7 @@ APP_RUN = ROOT / "clients/linux/packaging/AppRun"
 PYTHON = """#!/bin/sh
 case "$*" in
   *ctypes*) [ -n "${TEST_PIPEWIRE:-}" ] ;;
-  *freefall.cli*) touch "$TEST_DIR/brain.started" ;;
+  *eya.cli*) touch "$TEST_DIR/brain.started" ;;
   *) exit 1 ;;
 esac
 """
@@ -30,12 +30,12 @@ CLIENT = '#!/bin/sh\ntouch "$TEST_DIR/client.started"\n'
 def appdir(tmp_path):
     (tmp_path / "AppRun").write_text(APP_RUN.read_text())
     (tmp_path / "AppRun").chmod(0o755)
-    for name, text in (("python/bin/python3", PYTHON), ("usr/bin/freefall-linux", CLIENT)):
+    for name, text in (("python/bin/python3", PYTHON), ("usr/bin/eya-linux", CLIENT)):
         path = tmp_path / name
         path.parent.mkdir(parents=True)
         path.write_text(text)
         path.chmod(0o755)
-    marker = tmp_path / "usr/share/freefall/needs-libpipewire"
+    marker = tmp_path / "usr/share/eya/needs-libpipewire"
     marker.parent.mkdir(parents=True)
     marker.touch()
     return tmp_path
@@ -44,7 +44,7 @@ def appdir(tmp_path):
 def run(appdir, *args, os_release="", pipewire=False):
     release = appdir / "os-release"
     release.write_text(os_release)
-    env = {**os.environ, "TEST_DIR": str(appdir), "FREEFALL_OS_RELEASE": str(release)}
+    env = {**os.environ, "TEST_DIR": str(appdir), "EYA_OS_RELEASE": str(release)}
     env.pop("TEST_PIPEWIRE", None)
     if pipewire:
         env["TEST_PIPEWIRE"] = "1"
@@ -78,7 +78,7 @@ def test_with_libpipewire_the_client_starts(appdir):
 
 
 def test_a_client_built_without_pipewire_is_not_checked(appdir):
-    (appdir / "usr/share/freefall/needs-libpipewire").unlink()
+    (appdir / "usr/share/eya/needs-libpipewire").unlink()
     done = run(appdir, "client")
     assert done.returncode == 0 and (appdir / "client.started").exists()
 
@@ -89,9 +89,9 @@ def test_the_brain_alone_does_not_need_libpipewire(appdir):
 
 
 def test_stop_runs_the_client_stop_command_and_starts_no_brain(appdir):
-    # public #820, #2392: `Freefall.AppImage stop` is the stop that works on
+    # public #820, #2392: `Eya.AppImage stop` is the stop that works on
     # every desktop. It hands "stop" to the client and starts nothing else.
-    client = appdir / "usr/bin/freefall-linux"
+    client = appdir / "usr/bin/eya-linux"
     client.write_text('#!/bin/sh\nprintf "%s\\n" "$@" >"$TEST_DIR/client.args"\n')
     done = run(appdir, "stop", pipewire=True)
     assert done.returncode == 0, done.stderr
@@ -101,4 +101,4 @@ def test_stop_runs_the_client_stop_command_and_starts_no_brain(appdir):
 
 def test_the_build_marks_a_pipewire_client():
     script = (ROOT / "clients/linux/packaging/build-appimage.sh").read_text()
-    assert 'usr/share/freefall/needs-libpipewire"' in script
+    assert 'usr/share/eya/needs-libpipewire"' in script

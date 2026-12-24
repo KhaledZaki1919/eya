@@ -21,10 +21,10 @@ import json
 
 import pytest
 
-from freefall.commands import parse_line
-from freefall.decide.fake import FakeDecider
-from freefall.elements import parse_table
-from freefall.safety.gate import SafetyGate
+from eya.commands import parse_line
+from eya.decide.fake import FakeDecider
+from eya.elements import parse_table
+from eya.safety.gate import SafetyGate
 
 from brain_host import as_brain_host
 from gate_replay_cases import PLATFORMS, element
@@ -184,7 +184,7 @@ def test_login_with_a_line_break_in_one_typed_line_asks(monkeypatch):
     """A login, with confirmations off in the brain's config
     (checked): click Email, then type the email, Enter, the password and
     Enter in one line. It asks; a no never reaches the client."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("EYA_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
 
     async def go():
         async with _client("macos") as (ws, s):
@@ -222,7 +222,7 @@ def test_a_windows_or_linux_login_whose_only_credential_cue_is_the_password_fiel
     is the only thing that names credentials, and a typed line that breaks
     and goes on there asks with confirmations off. Without that row (the
     clients used to drop password fields) the same line ran unasked."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
+    monkeypatch.setenv("EYA_FAKE_ANSWERS", '{"risk": 0, "step_done": 1.0}')
     typed = r'type "sam@example.com\nhunter2\n"'
     email = element(platform, 2, "field", "Email")
     password = dict(n=1, role="password", x=4, y=10, w=40, h=6)

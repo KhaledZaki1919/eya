@@ -6,9 +6,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from freefall.config import Config
-from freefall.providers.fake import FakeProvider
-from freefall.server.session import HEADER, Session
+from eya.config import Config
+from eya.providers.fake import FakeProvider
+from eya.server.session import HEADER, Session
 
 from test_server import frame
 
@@ -43,8 +43,8 @@ def test_stop_cancels_the_planner_before_waiting_for_speech_cleanup(monkeypatch,
                 commands.extend(c["line"] for c in event["data"]["cmds"])
                 settled.set()
 
-        monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: Planner())
-        monkeypatch.setattr("freefall.server.session.make_stt", lambda *_: SimpleNamespace(transcribe=transcribe))
+        monkeypatch.setattr("eya.server.session.get_provider", lambda *_: Planner())
+        monkeypatch.setattr("eya.server.session.make_stt", lambda *_: SimpleNamespace(transcribe=transcribe))
         session = Session(Config(provider="fake", decider="fake", stt="fake"), ws=SimpleNamespace(send=send))
         try:
             await session.receive(frame())

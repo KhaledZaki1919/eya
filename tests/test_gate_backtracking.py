@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from freefall.safety import gate as g
+from eya.safety import gate as g
 
 DATA = json.loads(
     (Path(__file__).resolve().parents[1] / "clients/brain/gate/tests/fixtures/backtracking.json").read_text(

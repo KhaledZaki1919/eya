@@ -1,4 +1,4 @@
-"""freefall run on macOS leaves password managers out of its ScreenCaptureKit frames.
+"""eya run on macOS leaves password managers out of its ScreenCaptureKit frames.
 
 No screen is captured here: a stand-in module takes ScreenCaptureKit's place,
 and the test checks which apps the backend's filter excludes.
@@ -9,9 +9,9 @@ import sys
 import types
 from pathlib import Path
 
-from freefall.capture import backends
+from eya.capture import backends
 
-SWIFT_LIST = Path(__file__).resolve().parents[1] / "app/Sources/FreefallCore/PasswordManagers.swift"
+SWIFT_LIST = Path(__file__).resolve().parents[1] / "app/Sources/EyaCore/PasswordManagers.swift"
 
 
 def test_password_managers_are_always_excluded(monkeypatch):

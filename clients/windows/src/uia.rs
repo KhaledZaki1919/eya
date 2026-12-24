@@ -3,9 +3,9 @@
 //! a cache request scoped to the target's top-level windows) and hands them
 //! here, so the mapping and the privacy rules are tested on any OS.
 
-use freefall_client_core::backend::AxAction;
-use freefall_client_core::privacy::{AxNode, SECURE_BACKGROUND_FOCUS, SECURE_ROLE, TargetBinding};
-use freefall_client_core::protocol::AxElement;
+use eya_client_core::backend::AxAction;
+use eya_client_core::privacy::{AxNode, SECURE_BACKGROUND_FOCUS, SECURE_ROLE, TargetBinding};
+use eya_client_core::protocol::AxElement;
 
 /// UIA_*ControlTypeId values.
 pub mod control {
@@ -350,7 +350,7 @@ pub fn plan_act(e: &UiaElement, action: &AxAction, current: Option<&str>, backgr
 #[cfg(test)]
 mod tests {
     use super::*;
-    use freefall_client_core::privacy::element_table;
+    use eya_client_core::privacy::element_table;
 
     #[test]
     fn a_document_is_not_a_text_field() {
@@ -562,7 +562,7 @@ mod tests {
         window.children[1].native_window = 0x5678;
         let start = |pid: u32| (pid == 10).then_some(99);
         let typing_secure =
-            |w: &UiaElement| freefall_client_core::privacy::types_into_secure(&[to_ax(w, &start)], me, None);
+            |w: &UiaElement| eya_client_core::privacy::types_into_secure(&[to_ax(w, &start)], me, None);
         assert!(!typing_secure(&window));
         let mut plain = window.clone();
         mark_focus_window(&mut plain, 0x5678);

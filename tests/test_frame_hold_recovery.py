@@ -9,9 +9,9 @@ import json
 import pytest
 
 from brain_host import as_brain_host
-from freefall.providers.fake import FakeProvider
-from freefall.safety import acting
-from freefall.server.dispatch import SessionBrain
+from eya.providers.fake import FakeProvider
+from eya.safety import acting
+from eya.server.dispatch import SessionBrain
 from test_frames_held import HELD, state
 from test_server import ack, client, frame, send, until
 
