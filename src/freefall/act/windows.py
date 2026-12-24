@@ -188,6 +188,7 @@ class WindowsBackend:
     # 1,000 characters about 15 s, the Windows client's limit
     # (server/dispatch.py WINDOWS_DRIVE_TYPE_CHARS). Executor refuses longer.
     max_type_chars = 1_000
+    type_gap_s = 0.0  # a client may ask for a longer pause; 0 = TYPE_GAP_S
 
     def __init__(self) -> None:
         ensure_dpi_aware()
@@ -272,7 +273,7 @@ class WindowsBackend:
             text = (e.text or "").replace("\r\n", "\n")
             for n, ch in enumerate(text):
                 if n:
-                    time.sleep(TYPE_GAP_S)
+                    time.sleep(self.type_gap_s or TYPE_GAP_S)
                 inputs = []
                 vk = VK_NAMES["return"] if ch in ("\n", "\r") else VK_NAMES["tab"] if ch == "\t" else None
                 if vk is not None:

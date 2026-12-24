@@ -77,6 +77,14 @@ dependencies = [
 [project.optional-dependencies]
 # Live microphone input. Not needed for --voice-file.
 voice = ["sounddevice==0.5.6"]
+# Freefall Voice for Windows (src/freefall/pilot): window, UI Automation, credentials. Calling it by
+# name also needs local-stt.
+pilot = [
+  "sounddevice==0.5.6",
+  "PySide6-Essentials==6.12.1; sys_platform == 'win32'",
+  "shiboken6==6.12.1; sys_platform == 'win32'",
+  "comtypes==1.5.0; sys_platform == 'win32'",
+]
 # On-device speech-to-text (audio/local_speech.py), about 121 MB. Not in the
 # default dependencies: Freefall.dmg's brain ships with these pins (hashed in
 # scripts/brain-lock.txt) and install.sh adds them on Python 3.12 or 3.13.

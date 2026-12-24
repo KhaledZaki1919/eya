@@ -152,6 +152,34 @@ MODELS = {
         "whisper",
         "quantized",
     ),
+    # A third of whisper:small's time and a little less accurate: Freefall Voice
+    # listens for its name with it.
+    "whisper:base": LocalModel(
+        "whisper-base-quantized",
+        "onnx-community/whisper-base",
+        "27a07b4b52b3a4c5886134bb4320e93e1a4bbc7c",
+        {
+            "config.json": ("config.json", 2243, "f4d0608f7d918166da7edb3e188de5ef1bfe70d9802e785d271fd88111e9cf4b"),
+            "vocab.json": ("vocab.json", 1036584, "50d6a919f0a0601d56a04eb583c780d18553aa388254ba3158eb6a00f13e2c1a"),
+            "added_tokens.json": (
+                "added_tokens.json",
+                34604,
+                "9715fd2243b6f06a5858b5e32950d2853f73dd5bc201aafcf76f5082a2d8acd1",
+            ),
+            "encoder_model_quantized.onnx": (
+                "onnx/encoder_model_quantized.onnx",
+                23201314,
+                "5862993336bf33acd23736071aae2b32261d3b1b2f37780194460d4ef974dd46",
+            ),
+            "decoder_model_merged_quantized.onnx": (
+                "onnx/decoder_model_merged_quantized.onnx",
+                53693315,
+                "fa3ef9902734ce5ae6f9ef2bdb2ba9a6c4b5785b09f4f420ce036573dc9d090b",
+            ),
+        },
+        "whisper",
+        "quantized",
+    ),
     "whisper:turbo": LocalModel(
         "whisper-large-v3-turbo-quantized",
         "onnx-community/whisper-large-v3-turbo",

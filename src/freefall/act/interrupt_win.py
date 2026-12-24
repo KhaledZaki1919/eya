@@ -119,15 +119,22 @@ def run_hook(monitor) -> None:
     user32.PeekMessageW(ctypes.byref(msg), None, 0, 0, 0)
 
     def keyboard_proc(n_code, wparam, lparam):
+        ours = False
         if n_code >= 0:
             try:
                 parsed = key_event(int(wparam), KBDLLHOOKSTRUCT.from_address(int(lparam)))
                 if parsed:
                     kind, keycode, tagged = parsed
+                    ours = tagged
                     monitor.handle(kind, keycode, tagged)
             except Exception:
                 pass
-        return user32.CallNextHookEx(None, n_code, wparam, lparam)
+        result = user32.CallNextHookEx(None, n_code, wparam, lparam)
+        if ours and result:
+            # Another program's hook swallowed a key we sent; SendInput does
+            # not tell. Counted for a client that wants to know.
+            monitor.eaten = getattr(monitor, "eaten", 0) + 1
+        return result
 
     def mouse_proc(n_code, wparam, lparam):
         if n_code >= 0:

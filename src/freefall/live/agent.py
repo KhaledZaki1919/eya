@@ -29,6 +29,7 @@ from .. import draw
 from ..audio.utterance import is_stop
 from ..commands import POINTER, VERB_ALIASES, Command, Rejected, parse_line
 from ..decide.base import Question
+from ..safety.gate import is_focus_key
 from ..types import Frame, ToolSpec
 from .base import PER_MINUTE, LiveBackend, LiveEvent, Usage
 from .resolve import Found, Resolver
@@ -282,6 +283,8 @@ class LiveAgent:
         # Spoken replies are opt-in: the model's voice goes to the client only
         # when it asked for it (live.start speak: true); transcripts always do.
         self.speak = speak
+        if speak and getattr(backend, "speak", None) is False:
+            backend.speak = True  # OpenAI and Qwen answer in text unless asked for audio
         self.last_voice_t = -1e9
         self.last_tool_t = -1e9
         self.trace: list[dict[str, Any]] = []
@@ -316,7 +319,9 @@ class LiveAgent:
 
     # ---------------------------------------------------------------- lifecycle
     async def start(self) -> None:
-        await self.backend.connect(LIVE_PROMPT, TOOLS)
+        extra = getattr(getattr(self.s, "cfg", None), "live_instructions", "")
+        prompt = f"{LIVE_PROMPT}\n\n{extra}" if isinstance(extra, str) and extra else LIVE_PROMPT
+        await self.backend.connect(prompt, TOOLS)
         self.metrics.started_t = self.s.clock.now()
         self.loops = [
             asyncio.create_task(self._events()),
@@ -489,7 +494,7 @@ class LiveAgent:
             self.user_text = (self.user_text + ev.text) if not ev.final else ev.text
             self.trace.append({"t": round(s.clock.now(), 3), "user": self.user_text[-200:]})
             await s.emit("live.transcript", role="user", text=self.user_text[-400:], final=ev.final)
-            if ev.final and self.duplex and is_stop(ev.text):
+            if ev.final and is_stop(ev.text):
                 await self._spoken_stop()
         elif ev.kind == "transcript_out":
             if self.heard_stop:
@@ -506,8 +511,8 @@ class LiveAgent:
             self.trace.append({"t": round(s.clock.now(), 3), "vad": "start" if ev.active else "end"})
             if ev.active:
                 self.user_text = ""
+                self.heard_stop = False
                 if self.duplex:
-                    self.heard_stop = False
                     await self._barge_in()
             await s.emit("live.activity", who="user", active=ev.active)
         elif ev.kind == "interrupted":
@@ -698,6 +703,7 @@ class LiveAgent:
                     resolved, err = await self._resolve_line(line.strip())
                     if err:
                         return {"ok": False, "done": done, "error": err}
+                    await self._await_focus_report(resolved)
                     out = await self.s.live_act([resolved])
                     status = out[-1] if out else "no result"
                     done.append(status)
@@ -707,6 +713,26 @@ class LiveAgent:
                             self.denials += 1
                         return {"ok": False, "done": done, "error": status}
         return {"ok": True, "done": done}
+
+    async def _await_focus_report(self, line: str) -> None:
+        """Return and Space press whatever has focus. Right after a click or
+        typing, the client's last focus report is still too old for the safety
+        gate, which then asks the user although the focus is an ordinary
+        search field. Wait briefly for a report the gate accepts; the gate
+        itself is unchanged and still asks when none comes."""
+        cmd = parse_line(line)
+        state = getattr(self.s, "state", None)
+        if not isinstance(cmd, Command) or not is_focus_key(cmd) or not isinstance(state, dict):
+            return
+        if "ax_focus" not in state:
+            return  # this client does not report focus
+        from ..server.dispatch import FOCUS_REPORT_LAG_S
+
+        end = time.monotonic() + FOCUS_REPORT_LAG_S + 0.8
+        while time.monotonic() < end:
+            if getattr(self.s, "state_t", 0.0) >= getattr(self.s, "focus_moved_t", 0.0) + FOCUS_REPORT_LAG_S:
+                return
+            await asyncio.sleep(0.05)
 
     async def tool_draw(self, lines: list[str] | str = ()) -> dict:
         """Draw lines only (draw.py), through the same path as act: the brain's

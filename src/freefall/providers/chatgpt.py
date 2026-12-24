@@ -953,6 +953,8 @@ class ChatGPTProvider:
 
 
 def create(model: str, config: Any) -> ChatGPTProvider:
+    if make := getattr(config, "chatgpt_provider", None):
+        return make(model)  # Freefall Voice on Windows brings its own lookup and trust check
     data_dir = Path(getattr(config, "data_dir", "") or Path.home() / ".freefall").expanduser()
     return ChatGPTProvider(
         model,

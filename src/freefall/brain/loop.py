@@ -1966,8 +1966,11 @@ class Brain:
             return
         box = (left, top, right, bottom)
         try:
-            img = Image.open(BytesIO(frame.jpeg))
-            crop = img.crop(box)
+            # An in-process client may still hold the screen at full size.
+            zoom = getattr(self.cfg, "zoom", None)
+            crop = zoom(frame, box) if zoom is not None else None
+            if crop is None:
+                crop = Image.open(BytesIO(frame.jpeg)).crop(box)
             scale = min(4.0, 640 / max(crop.width, crop.height, 1))
             if scale > 1:
                 crop = crop.resize((int(crop.width * scale), int(crop.height * scale)))

@@ -62,6 +62,7 @@ class OpenAIRealtimeBackend:
         base_url: str = "https://api.openai.com/v1",
         silence_ms: int = 300,
         speak: bool = False,
+        voice: str = "",
         transcribe: str | None = "gpt-4o-mini-transcribe",
     ):
         if not api_key:
@@ -72,6 +73,7 @@ class OpenAIRealtimeBackend:
         self.base_url = base_url.rstrip("/")
         self.silence_ms = silence_ms
         self.speak = speak
+        self.voice = voice
         self.transcribe = transcribe
         self._ws = None
         self._cm = None
@@ -82,6 +84,10 @@ class OpenAIRealtimeBackend:
         self.frames_sent = 0
         self.reconnects = 0
         self._last_audio = 0
+        # One response at a time: response.create while one is running is an
+        # error and the model would never see the tool result it asked for.
+        self._responding = False
+        self._respond_next = False
 
     def url(self) -> str:
         return self.base_url.replace("https://", "wss://", 1) + "/realtime?" + urlencode({"model": self.model})
@@ -109,6 +115,8 @@ class OpenAIRealtimeBackend:
             ],
             "tool_choice": "auto",
         }
+        if self.speak and self.voice:
+            session["audio"]["output"] = {"voice": self.voice}
         return {"type": "session.update", "session": session}
 
     async def connect(self, system: str, tools: Sequence[ToolSpec]) -> None:
@@ -124,6 +132,7 @@ class OpenAIRealtimeBackend:
         await self._send(self.session_update(system, tools))
         self._images.clear()
         self._crops_since_full = 0
+        self._responding = self._respond_next = False
         self.prefers_crops = False  # no full screen in the new conversation yet
 
     async def _send(self, payload: dict) -> None:
@@ -131,6 +140,14 @@ class OpenAIRealtimeBackend:
             raise ProviderError("Realtime WebSocket is not connected")
         async with self._lock:
             await self._ws.send(json.dumps(payload))
+
+    async def _respond(self) -> None:
+        """Ask for a reply now, or as soon as the running one is finished."""
+        if self._responding:
+            self._respond_next = True
+            return
+        self._responding = True
+        await self._send({"type": "response.create"})
 
     async def send_audio(self, pcm: bytes, rate: int) -> None:
         from .base import resample_pcm16
@@ -177,7 +194,7 @@ class OpenAIRealtimeBackend:
                 "item": {"type": "message", "role": "user", "content": [{"type": "input_text", "text": text}]},
             }
         )
-        await self._send({"type": "response.create"})
+        await self._respond()
 
     async def send_tool_result(self, call_id: str, name: str, result: dict) -> None:
         await self._send(
@@ -186,7 +203,7 @@ class OpenAIRealtimeBackend:
                 "item": {"type": "function_call_output", "call_id": call_id, "output": json.dumps(result)},
             }
         )
-        await self._send({"type": "response.create"})
+        await self._respond()
 
     async def events(self) -> AsyncIterator[LiveEvent]:
         while True:
@@ -206,6 +223,7 @@ class OpenAIRealtimeBackend:
             elif kind == "conversation.item.input_audio_transcription.completed":
                 yield LiveEvent("transcript_in", text=ev.get("transcript", ""), final=True)
             elif kind == "input_audio_buffer.speech_started":
+                self._respond_next = False  # server VAD answers this turn itself
                 yield LiveEvent("activity", active=True)
             elif kind == "input_audio_buffer.speech_stopped":
                 yield LiveEvent("activity", active=False)
@@ -220,8 +238,17 @@ class OpenAIRealtimeBackend:
                 except ValueError:
                     args = {"_raw": ev.get("arguments")}
                 yield LiveEvent("tool_call", call_id=ev.get("call_id", ""), name=ev.get("name", ""), args=args)
+            elif kind == "response.created":
+                self._responding = True
             elif kind == "response.done":
                 resp = ev.get("response") or {}
+                self._responding = False
+                if resp.get("status") == "failed":
+                    err = (resp.get("status_details") or {}).get("error") or {}
+                    yield LiveEvent("error", text=str(err.get("code") or err.get("message") or "response failed"))
+                if self._respond_next and resp.get("status") != "cancelled":
+                    await self._respond()
+                self._respond_next = False
                 if resp.get("status") == "cancelled":
                     yield LiveEvent("interrupted")
                 if resp.get("usage"):
@@ -229,6 +256,8 @@ class OpenAIRealtimeBackend:
                 yield LiveEvent("turn_complete")
             elif kind == "error":
                 err = ev.get("error") or {}
+                if err.get("code") != "conversation_already_has_active_response":
+                    self._responding = False
                 yield LiveEvent("error", text=str(err.get("code") or err.get("message") or "error"))
 
     async def close(self) -> None:
@@ -245,5 +274,6 @@ def create(model: str, config, **kw) -> OpenAIRealtimeBackend:
         model or "gpt-realtime-2.1",
         api_key=config.api_key("openai"),
         base_url=config.base_url("openai") or "https://api.openai.com/v1",
+        voice=getattr(config, "live_voice", ""),
         **kw,
     )

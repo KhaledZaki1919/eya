@@ -50,7 +50,8 @@ class Capturer:
     def capture_once(self) -> Frame | None:
         t = self.clock.now()
         t0 = time.monotonic()
-        img: Image.Image = self.backend.grab(self.display, self.max_edge)
+        display = self.display  # a client may switch screens between two pictures
+        img: Image.Image = self.backend.grab(display, self.max_edge)
         t1 = time.monotonic()
         self.stats["grabs"] += 1
         self.stats["grab_ms"] = round((t1 - t0) * 1000, 1)
@@ -70,7 +71,7 @@ class Capturer:
             width=img.width,
             height=img.height,
             t=t,
-            display=self.display,
+            display=display,
             changed=changed,
             diff=round(score, 2),
             meta={"grab_ms": self.stats["grab_ms"], "encode_ms": self.stats["encode_ms"], "backend": self.backend.name},
